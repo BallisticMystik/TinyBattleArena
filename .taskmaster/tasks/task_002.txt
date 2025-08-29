@@ -1,0 +1,52 @@
+# Task ID: 2
+# Title: Implement Ordinals proxy endpoint
+# Status: done
+# Dependencies: None
+# Priority: high
+# Description: Add GET /ordinals/:id that fetches from Open Ordinal API with caching and error handling.
+# Details:
+- Endpoint: GET /ordinals/:id
+- Validate :id
+- Fetch upstream (Open Ordinal API)
+- Cache-control headers
+- Bubble upstream content-type
+- Handle 4xx/5xx with structured error
+- Unit tests
+
+# Test Strategy:
+✅ Completed: Unit tests for proxy endpoint with success and error path coverage
+
+# Subtasks:
+## 1. Define validation and route [done]
+### Dependencies: None
+### Description: Zod param schema for :id and Hono route wiring
+### Details:
+✅ Completed: Implemented Zod validation schema for ordinal ID parameter and Hono route in src/routes/ordinals.ts
+
+## 2. Implement upstream fetch [done]
+### Dependencies: None
+### Description: Fetch from Open Ordinal API, preserve content-type
+### Details:
+✅ Completed: Implemented fetch to Open Ordinal API with proper content-type preservation and error handling
+
+## 3. Add caching and error mapping [done]
+### Dependencies: None
+### Description: Cache-control headers; map 4xx/5xx to structured errors
+### Details:
+✅ Completed: Added cache-control headers and structured error mapping for 4xx/5xx responses
+
+## 4. Write tests for proxy [done]
+### Dependencies: None
+### Description: Success path and upstream error path tests
+### Details:
+✅ Completed: Comprehensive test suite covering success scenarios and error handling in tests/ordinals.test.ts
+
+# Completion Notes:
+- ✅ Endpoint successfully implemented at GET /ordinals/:id
+- ✅ Open Ordinal API integration working
+- ✅ Proper validation and error handling
+- ✅ Cache headers implemented
+- ✅ Unit tests passing
+- ✅ Integration with main server complete
+
+

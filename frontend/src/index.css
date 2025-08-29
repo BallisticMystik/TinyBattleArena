@@ -1,0 +1,179 @@
+/* Reset and base styles for Viking Battle Arena */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+  color: #ffffff;
+  overflow-x: hidden;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Remove default focus outlines and add custom ones */
+*:focus {
+  outline: 2px solid #FFD700;
+  outline-offset: 2px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #FFD700;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FFA500;
+}
+
+/* Selection styling */
+::selection {
+  background: #FFD700;
+  color: #000000;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Ordinal Loader Styles */
+.ordinal-loader {
+  background: rgba(0, 0, 0, 0.8);
+  border: 2px solid #FFD700;
+  border-radius: 8px;
+  padding: 16px;
+  width: 200px;
+  backdrop-filter: blur(5px);
+}
+
+.ordinal-loader.left {
+  border-color: #00FF00;
+}
+
+.ordinal-loader.right {
+  border-color: #FF6B6B;
+}
+
+.ol-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #FFD700;
+  text-align: center;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.ordinal-loader.left .ol-title {
+  color: #00FF00;
+}
+
+.ordinal-loader.right .ol-title {
+  color: #FF6B6B;
+}
+
+.ol-label {
+  display: block;
+  font-size: 12px;
+  color: #ccc;
+  margin-bottom: 4px;
+}
+
+.ol-input {
+  width: 100%;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.ol-input:focus {
+  border-color: #FFD700;
+  outline: none;
+}
+
+.ol-btn {
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 4px;
+}
+
+.ol-btn-primary {
+  background: #0066cc;
+  color: white;
+}
+
+.ol-btn-primary:hover {
+  background: #0052a3;
+  transform: translateY(-1px);
+}
+
+.ol-btn-secondary {
+  background: #666;
+  color: white;
+  font-size: 10px;
+}
+
+.ol-btn-secondary:hover {
+  background: #555;
+  transform: translateY(-1px);
+}
+
+.ol-status {
+  font-size: 10px;
+  color: #ccc;
+  text-align: center;
+  min-height: 24px;
+  margin-top: 8px;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+}
+
+/* Game container positioning */
+.game-container {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Status text styling */
+#status-text {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid #FFD700;
+  font-size: 14px;
+  z-index: 1000;
+}

@@ -1,0 +1,48 @@
+# Task ID: 1
+# Title: Set up Bun + Hono project skeleton
+# Status: pending
+# Dependencies: None
+# Priority: high
+# Description: Initialize Bun project, add Hono, and create entry server with health, version, and config routes.
+# Details:
+- bun init -y
+- bun add hono zod
+- src/server.ts with Hono app and routes: GET /health, /version, /config
+- error middleware, request id
+- scripts: dev, start
+- .env.example, README section
+
+# Test Strategy:
+
+
+# Subtasks:
+## 1. Initialize Bun project and dependencies [pending]
+### Dependencies: None
+### Description: bun init -y; add hono and zod; scaffold src/
+### Details:
+
+
+## 2. Create Hono server bootstrap [pending]
+### Dependencies: None
+### Description: src/server.ts with app, listen, and base middleware
+### Details:
+
+
+## 3. Implement core routes [pending]
+### Dependencies: None
+### Description: GET /health, GET /version, GET /config
+### Details:
+
+
+## 4. Add error and request ID middleware [pending]
+### Dependencies: None
+### Description: Central error handler and logging with req id + duration
+### Details:
+
+
+## 5. Author env and docs [pending]
+### Dependencies: None
+### Description: .env.example, README quickstart, bun scripts (dev/start/test)
+### Details:
+
+

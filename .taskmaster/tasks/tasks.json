@@ -1,0 +1,518 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Set up Bun + Hono project skeleton",
+        "description": "Initialize Bun project, add Hono, and create entry server with health, version, and config routes.",
+        "details": "- bun init -y\n- bun add hono zod\n- src/server.ts with Hono app and routes: GET /health, /version, /config\n- error middleware, request id\n- scripts: dev, start\n- .env.example, README section",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Initialize Bun project and dependencies",
+            "description": "bun init -y; add hono and zod; scaffold src/",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1
+          },
+          {
+            "id": 2,
+            "title": "Create Hono server bootstrap",
+            "description": "src/server.ts with app, listen, and base middleware",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1
+          },
+          {
+            "id": 3,
+            "title": "Implement core routes",
+            "description": "GET /health, GET /version, GET /config",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1
+          },
+          {
+            "id": 4,
+            "title": "Add error and request ID middleware",
+            "description": "Central error handler and logging with req id + duration",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1
+          },
+          {
+            "id": 5,
+            "title": "Author env and docs",
+            "description": ".env.example, README quickstart, bun scripts (dev/start/test)",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Implement Ordinals proxy endpoint",
+        "description": "Add GET /ordinals/:id that fetches from Open Ordinal API with caching and error handling.",
+        "details": "- Endpoint: GET /ordinals/:id\n- Validate :id\n- Fetch upstream (Open Ordinal API)\n- Cache-control headers\n- Bubble upstream content-type\n- Handle 4xx/5xx with structured error\n- Unit tests",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define validation and route",
+            "description": "Zod param schema for :id and Hono route wiring",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2
+          },
+          {
+            "id": 2,
+            "title": "Implement upstream fetch",
+            "description": "Fetch from Open Ordinal API, preserve content-type",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2
+          },
+          {
+            "id": 3,
+            "title": "Add caching and error mapping",
+            "description": "Cache-control headers; map 4xx/5xx to structured errors",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2
+          },
+          {
+            "id": 4,
+            "title": "Write tests for proxy",
+            "description": "Success path and upstream error path tests",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Battle resolution API",
+        "description": "Create POST /battle/resolve that computes damage results from stances and timing.",
+        "details": "- Zod schema for payload\n- Pure battle engine module per ARCHITECTURE.mdc\n- Return per-turn computation + HP deltas\n- Unit tests for damage matrix & timing grades\n- Integration test for endpoint",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Extract pure battle engine",
+            "description": "Shared pure module implementing stance and timing logic",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 2,
+            "title": "Define request/response schemas",
+            "description": "Zod payload for units, stances, timing; typed response",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 3,
+            "title": "Implement POST /battle/resolve",
+            "description": "Hono route calling engine and returning result",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 4,
+            "title": "Edge-case handling",
+            "description": "Clamp values, ensure min damage, validate stance/timing domain",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 5,
+            "title": "Unit tests for engine",
+            "description": "Cover stance matrix, timing multipliers, clamping",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 6,
+            "title": "Integration tests for endpoint",
+            "description": "Happy path and validation failures",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 3
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Serve Phaser client statically",
+        "description": "Configure Hono to serve static assets and index.html for the Phaser game.",
+        "details": "- Public dir: public/\n- Hono serveStatic for / and assets\n- Basic index.html booting Phaser\n- Script tags and styling aligned with ARCHITECTURE.mdc\n- E2E smoke test hitting /",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create public files",
+            "description": "public/index.html and basic CSS",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 2,
+            "title": "Configure static serving",
+            "description": "Hono serveStatic for / and assets",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 3,
+            "title": "Wire root route",
+            "description": "Ensure GET / serves index.html",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 4,
+            "title": "Smoke test root",
+            "description": "Automated test that GET / returns 200 and HTML",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 4
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Observability & error middleware",
+        "description": "Implement request ID, structured logs, error handling, and health/version routes.",
+        "details": "- Middleware: request id, timing, JSON logs\n- GET /health, GET /version responses\n- Graceful shutdown hooks\n- Tests for health and error paths",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Request ID + duration middleware",
+            "description": "Attach request id and measure ms",
+            "details": "✅ Completed: Request ID middleware implemented with crypto.randomUUID() and X-Request-ID header",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 2,
+            "title": "Structured JSON logs",
+            "description": "Level, route, status, ms; redact sensitive fields",
+            "details": "✅ Completed: Hono logger and prettyJSON middleware implemented",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 3,
+            "title": "Central error handler",
+            "description": "Map thrown errors to JSON response format",
+            "details": "✅ Completed: onError handler implemented with structured error responses",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 4,
+            "title": "Health/version routes",
+            "description": "Implement GET /health and GET /version",
+            "details": "✅ Completed: /health and /version endpoints implemented with uptime and build info",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 5,
+            "title": "Graceful shutdown",
+            "description": "Signal handlers and cleanup",
+            "details": "✅ Completed: SIGTERM and SIGINT handlers implemented in index.ts",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 5
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Security & limits",
+        "description": "Add Zod validation, rate limiting middleware, and input sanitization.",
+        "details": "- Zod schemas for every route\n- Rate limiter (per IP) middleware\n- Reject oversized bodies\n- Tests for validation failures and 429",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Add Zod validation to routes",
+            "description": "Validate request params and bodies",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 2,
+            "title": "Implement rate limiter",
+            "description": "Per-IP limiter for sensitive routes",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 3,
+            "title": "Request size limits",
+            "description": "Reject oversized bodies; tune limits",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 4,
+            "title": "Security tests",
+            "description": "Validation failure, 413, and 429 test coverage",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 6
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Battle engine unit tests",
+        "description": "Create TDD suite for damage calculation, stance matrix, and timing multipliers.",
+        "details": "- Jest or Bun test\n- Cover all stance interactions\n- Cover timing multipliers and clamping\n- Edge cases and invariants",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Stance matrix tests",
+            "description": "Assert multipliers across stance combinations",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 2,
+            "title": "Timing grade tests",
+            "description": "Verify multipliers for miss/ok/good/perfect",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 3,
+            "title": "Clamping and min damage tests",
+            "description": "Ensure non-negative, min 1 damage where required",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 7
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "API integration tests",
+        "description": "Write integration tests for Hono routes using Bun test runner.",
+        "details": "- Spin up Hono app in-memory\n- Tests for /health, /version, /config\n- Tests for /ordinals/:id proxy success/error\n- Tests for /battle/resolve happy/failure paths",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Boot in-memory app for tests",
+            "description": "Utility to mount Hono app without network",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 2,
+            "title": "Route tests: health/version/config",
+            "description": "Positive checks for status and payload shape",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 3,
+            "title": "Proxy tests",
+            "description": "Success and upstream error for /ordinals/:id",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 4,
+            "title": "Battle API tests",
+            "description": "Happy path compute + validation errors",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Static client bootstrap",
+        "description": "Scaffold Phaser MVP client assets and wiring to server routes.",
+        "details": "- index.html + basic CSS\n- Phaser scene loading arena, two fighters\n- Fetch config and use proxy for assets\n- Simple UI buttons for stance/timing (placeholder)",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Phaser scene skeleton",
+            "description": "Arena, two fighters placeholder, fetch config on boot",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 9
+          },
+          {
+            "id": 2,
+            "title": "UI placeholders for stance/timing",
+            "description": "Buttons and basic event wiring (no final visuals)",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 9
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "TypeScript definitions for Bunhono",
+        "description": "Create comprehensive TypeScript definitions for Bun runtime and Hono framework to resolve type errors and improve development experience.",
+        "details": "- Create custom type definitions for Bun global APIs\n- Define Hono framework types and middleware\n- Add Zod integration types\n- Configure tsconfig.json for type support\n- Document type definitions and usage\n- Verify build success and type checking",
+        "testStrategy": "Verify TypeScript compilation succeeds, server starts without errors, and all type checking passes",
+        "status": "done",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create core Bunhono type definitions",
+            "description": "types/bunhono.d.ts with Bun runtime and Hono framework types",
+            "details": "✅ Completed: Created comprehensive type definitions for Bun global, Hono Context/App, and Zod integration",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 2,
+            "title": "Add extended Bun API types",
+            "description": "types/bun-extended.d.ts with advanced Bun APIs and Web standards",
+            "details": "✅ Completed: Added extended types for file system, SQLite, streams, and Web APIs",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 3,
+            "title": "Update TypeScript configuration",
+            "description": "Configure tsconfig.json to include custom type definitions",
+            "details": "✅ Completed: Updated tsconfig.json with typeRoots, includes, and proper TypeScript settings",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 4,
+            "title": "Install type dependencies",
+            "description": "Add @types/node and bun-types as dev dependencies",
+            "details": "✅ Completed: Added @types/node and bun-types to package.json devDependencies",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 5,
+            "title": "Create documentation",
+            "description": "Document type definitions with examples and troubleshooting",
+            "details": "✅ Completed: Created types/README.md with comprehensive documentation and usage examples",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 6,
+            "title": "Verify implementation",
+            "description": "Test build success, server startup, and type checking",
+            "details": "✅ Completed: Verified build succeeds, server starts correctly, and health endpoint responds",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 10
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "created": "2025-08-28T13:19:15.170Z",
+      "description": "Default tasks context",
+      "updated": "2025-08-28T17:38:53.630Z"
+    }
+  }
+}

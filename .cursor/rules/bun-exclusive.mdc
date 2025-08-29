@@ -1,0 +1,70 @@
+# Bun-Only Development Rule
+
+## **NEVER use npm, yarn, or pnpm - Use Bun exclusively**
+
+- **Package Installation**: Always use `bun install` instead of `npm install`
+- **Package Addition**: Use `bun add <package>` instead of `npm install <package>`
+- **Dev Dependencies**: Use `bun add -d <package>` instead of `npm install --save-dev <package>`
+- **Script Execution**: Use `bun run <script>` instead of `npm run <script>`
+- **Package Removal**: Use `bun remove <package>` instead of `npm uninstall <package>`
+- **Package Updates**: Use `bun update` instead of `npm update`
+- **Package Lock**: Use `bun.lockb` (Bun's lockfile) instead of `package-lock.json`
+
+## **Project Setup Commands**
+
+```bash
+# ✅ DO: Use Bun for project initialization
+bun create vite@latest frontend --template react-ts
+bun create hono@latest backend
+
+# ✅ DO: Use Bun for package management
+bun install
+bun add hono zod
+bun add -d @types/node typescript
+
+# ✅ DO: Use Bun for scripts
+bun run dev
+bun run build
+bun run test
+```
+
+## **❌ DON'T: Never use npm commands**
+
+```bash
+# ❌ DON'T: Use npm commands
+npm install
+npm run dev
+npm create vite@latest
+npm add hono
+```
+
+## **Benefits of Bun-Only Approach**
+
+- **Faster**: Bun is significantly faster than npm
+- **Consistent**: Single package manager across the entire project
+- **Modern**: Bun has better TypeScript support and modern features
+- **Simplified**: No need to manage multiple package managers
+
+## **Migration from npm**
+
+If you encounter npm commands in existing code or documentation:
+1. Replace `npm install` with `bun install`
+2. Replace `npm run <script>` with `bun run <script>`
+3. Replace `npm add <package>` with `bun add <package>`
+4. Remove `package-lock.json` and use `bun.lockb` instead
+
+## **IDE Integration**
+
+- Configure your IDE to use Bun as the default package manager
+- Set Bun as the default runtime for TypeScript projects
+- Use Bun's built-in test runner instead of Jest or Vitest
+
+## **Deployment Considerations**
+
+- Ensure deployment environments support Bun
+- Use Bun's built-in bundler for production builds
+- Leverage Bun's native performance optimizations
+description:
+globs:
+alwaysApply: true
+---

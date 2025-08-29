@@ -1,0 +1,42 @@
+{
+  "name": "tinybattlearenapro",
+  "version": "0.1.0",
+  "description": "Viking Battle Arena Game with Bitcoin Ordinals Integration",
+  "main": "index.ts",
+  "scripts": {
+    "dev": "bun run index.ts",
+    "dev:frontend": "cd frontend && bun run dev",
+    "dev:full": "concurrently \"bun run dev\" \"bun run dev:frontend\"",
+    "build": "bun build index.ts --outdir dist",
+    "build:frontend": "cd frontend && bun run build",
+    "build:full": "bun run build && bun run build:frontend",
+    "start": "bun run dist/index.js",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "test:frontend": "cd frontend && bun run test",
+    "lint:frontend": "cd frontend && bun run lint"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.7.2",
+    "@open-ordinal/api": "^0.9.1",
+    "hono": "^4.9.5",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "keywords": [
+    "viking",
+    "battle",
+    "game",
+    "bitcoin",
+    "ordinals",
+    "phaser",
+    "bun",
+    "hono",
+    "react",
+    "vite"
+  ],
+  "author": "TinyBattleArenaPro Team",
+  "license": "MIT"
+}

@@ -1,0 +1,54 @@
+TinyBattleArenaPro — Product Requirements Document (PRD)
+
+1. Vision
+A browser-based Tiny Vikings battle game. MVP focuses on a single arena, two fighters, and a turn-based combat loop. Core stack for backend/API and dev tooling: Bun runtime with Hono web framework. Frontend uses Phaser 3 and consumes Ordinal assets.
+
+2. Users
+- Player: chooses Vikings (by Ordinal IDs), selects stance, performs timed inputs.
+- Spectator: views battles (future), shares links.
+- Admin/Dev: manages environment, diagnostics.
+
+3. Platforms / Runtime
+- Server/API: Bun + Hono (HTTP + optional WebSocket later).
+- Frontend: Phaser 3, served via Hono static or separate static host.
+- Data: Bitcoin Ordinals (read-only), Open Ordinal API for asset retrieval.
+
+4. Core Requirements (MVP)
+R1. Serve static client (Phaser app) with Hono on Bun.
+R2. Expose API endpoints:
+   - GET /health: health check.
+   - GET /version: build/version metadata.
+   - GET /config: returns client config (e.g., feature flags, API bases).
+R3. Ordinal assets integration:
+   - Proxy endpoint GET /ordinals/:id -> fetch from Open Ordinal API (cache-friendly).
+R4. Battle simulation service:
+   - POST /battle/resolve accepts payload: two units, stances, timing grades; responds with computed result per Architecture.
+R5. Logging & error handling:
+   - Structured logs, request IDs, centralized error middleware.
+R6. Build/dev workflow:
+   - bun install, bun run dev, bun test.
+R7. Security & limits:
+   - Input validation (Zod) for all endpoints; rate limiting middleware.
+
+5. Nice-to-Have (post-MVP)
+- WebSocket push for live battle logs.
+- Session persistence of last chosen ordinals.
+- Basic auth for admin routes.
+
+6. Non-Functional
+- Latency: API p50 < 200ms for battle resolve.
+- Reliability: Graceful shutdown; health/readiness endpoints.
+- Observability: request/response logging, basic metrics hooks.
+
+7. Architecture Alignment
+- Keep game logic isolated in shared module used by both client and server (pure functions) to ensure deterministic results and TDD.
+- Use Context7 libraries: Open Ordinal API, Bun, Hono, Phaser.
+
+8. Testing
+- Unit tests for battle resolution and validation.
+- Integration tests for API routes with Bun test runner.
+
+9. Deliverables
+- Hono server with routes above.
+- Client served statically with Phaser MVP.
+- Docs: README, .env.example, run scripts.

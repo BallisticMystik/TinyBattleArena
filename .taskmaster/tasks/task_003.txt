@@ -1,0 +1,64 @@
+# Task ID: 3
+# Title: Battle resolution API
+# Status: done
+# Dependencies: None
+# Priority: high
+# Description: Create POST /battle/resolve that computes damage results from stances and timing.
+# Details:
+- Zod schema for payload
+- Pure battle engine module per ARCHITECTURE.mdc
+- Return per-turn computation + HP deltas
+- Unit tests for damage matrix & timing grades
+- Integration test for endpoint
+
+# Test Strategy:
+✅ Completed: Comprehensive test suite covering battle engine logic, damage calculations, and API endpoint integration
+
+# Subtasks:
+## 1. Extract pure battle engine [done]
+### Dependencies: None
+### Description: Shared pure module implementing stance and timing logic
+### Details:
+✅ Completed: Implemented pure battle engine in src/shared/battle-engine.ts with stance matrix, timing multipliers, and damage calculation logic
+
+## 2. Define request/response schemas [done]
+### Dependencies: None
+### Description: Zod payload for units, stances, timing; typed response
+### Details:
+✅ Completed: Created Zod schemas for battle request/response in src/schemas/battle.ts with proper TypeScript types
+
+## 3. Implement POST /battle/resolve [done]
+### Dependencies: None
+### Description: Hono route calling engine and returning result
+### Details:
+✅ Completed: Implemented POST /battle/resolve endpoint in src/routes/battle.ts with proper validation and error handling
+
+## 4. Edge-case handling [done]
+### Dependencies: None
+### Description: Clamp values, ensure min damage, validate stance/timing domain
+### Details:
+✅ Completed: Implemented value clamping, minimum damage enforcement, and domain validation in battle engine
+
+## 5. Unit tests for engine [done]
+### Dependencies: None
+### Description: Cover stance matrix, timing multipliers, clamping
+### Details:
+✅ Completed: Comprehensive unit tests in tests/battle-engine.test.ts covering all stance combinations, timing grades, and edge cases
+
+## 6. Integration tests for endpoint [done]
+### Dependencies: None
+### Description: Happy path and validation failures
+### Details:
+✅ Completed: Integration tests in tests/battle-api.test.ts covering successful battles and validation error scenarios
+
+# Completion Notes:
+- ✅ Battle engine implemented as pure module per architecture requirements
+- ✅ POST /battle/resolve endpoint fully functional
+- ✅ Comprehensive Zod validation for request/response
+- ✅ Damage calculation with stance matrix and timing multipliers
+- ✅ Edge case handling with value clamping and validation
+- ✅ Full test coverage for engine logic and API endpoint
+- ✅ Integration with main server complete
+- ✅ TypeScript support with proper type definitions
+
+

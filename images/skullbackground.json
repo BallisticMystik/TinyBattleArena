@@ -1,0 +1,74 @@
+{ "frames": {
+   "skullbackground 0.png": {
+    "frame": { "x": 0, "y": 0, "w": 1021, "h": 1012 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 1021, "h": 1012 },
+    "sourceSize": { "w": 1021, "h": 1012 },
+    "duration": 100
+   },
+   "skullbackground 1.png": {
+    "frame": { "x": 1021, "y": 0, "w": 1021, "h": 1012 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 1021, "h": 1012 },
+    "sourceSize": { "w": 1021, "h": 1012 },
+    "duration": 100
+   },
+   "skullbackground 2.png": {
+    "frame": { "x": 2042, "y": 0, "w": 1021, "h": 1012 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 1021, "h": 1012 },
+    "sourceSize": { "w": 1021, "h": 1012 },
+    "duration": 100
+   },
+   "skullbackground 3.png": {
+    "frame": { "x": 3063, "y": 0, "w": 1021, "h": 1012 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 1021, "h": 1012 },
+    "sourceSize": { "w": 1021, "h": 1012 },
+    "duration": 100
+   },
+   "skullbackground 4.png": {
+    "frame": { "x": 4084, "y": 0, "w": 1021, "h": 1012 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 1021, "h": 1012 },
+    "sourceSize": { "w": 1021, "h": 1012 },
+    "duration": 100
+   },
+   "skullbackground 5.png": {
+    "frame": { "x": 5105, "y": 0, "w": 1021, "h": 1012 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 1021, "h": 1012 },
+    "sourceSize": { "w": 1021, "h": 1012 },
+    "duration": 100
+   },
+   "skullbackground 6.png": {
+    "frame": { "x": 6126, "y": 0, "w": 1021, "h": 1012 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 1021, "h": 1012 },
+    "sourceSize": { "w": 1021, "h": 1012 },
+    "duration": 100
+   }
+ },
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.14.4-x64",
+  "image": "skullbackground-sheet.png",
+  "format": "RGBA8888",
+  "size": { "w": 7147, "h": 1012 },
+  "scale": "1",
+  "frameTags": [
+  ],
+  "layers": [
+   { "name": "Sprite Sheet", "opacity": 255, "blendMode": "normal" }
+  ],
+  "slices": [
+  ]
+ }
+}

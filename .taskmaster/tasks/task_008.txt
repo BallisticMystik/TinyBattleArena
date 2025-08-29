@@ -1,0 +1,49 @@
+# Task ID: 8
+# Title: API integration tests
+# Status: done
+# Dependencies: None
+# Priority: medium
+# Description: Write integration tests for Hono routes using Bun test runner.
+# Details:
+- Spin up Hono app in-memory
+- Tests for /health, /version, /config
+- Tests for /ordinals/:id proxy success/error
+- Tests for /battle/resolve happy/failure paths
+
+# Test Strategy: ✅ COMPLETED - Comprehensive integration test suite implemented
+
+
+# Subtasks:
+## 1. Boot in-memory app for tests [done]
+### Dependencies: None
+### Description: Utility to mount Hono app without network
+### Details: ✅ COMPLETED - Hono app mounted in-memory for testing
+
+## 2. Route tests: health/version/config [done]
+### Dependencies: None
+### Description: Positive checks for status and payload shape
+### Details: ✅ COMPLETED - All core routes tested with proper status codes and response structure
+
+## 3. Proxy tests [done]
+### Dependencies: None
+### Description: Success and upstream error for /ordinals/:id
+### Details: ✅ COMPLETED - Comprehensive ordinals proxy tests with mocking
+
+## 4. Battle API tests [done]
+### Dependencies: None
+### Description: Happy path compute + validation errors
+### Details: ✅ COMPLETED - Battle API integration tests with validation scenarios
+
+# Completion Notes:
+## Date: August 28, 2025
+## Key Achievements:
+- Created comprehensive API integration test suite (`tests/api-integration.test.ts`)
+- All core routes (/health, /version, /config) tested with proper status codes and response structure
+- Error handling tests for 404, malformed JSON, and missing headers
+- Middleware integration tests for request IDs and CORS headers
+- Performance tests for concurrent requests and response consistency
+- Environment configuration validation
+- Existing test files already covered battle API and ordinals proxy thoroughly
+- Integration tests ensure API reliability and proper error handling
+
+

@@ -1,0 +1,40 @@
+# Task ID: 6
+# Title: Security & limits
+# Status: pending
+# Dependencies: None
+# Priority: medium
+# Description: Add Zod validation, rate limiting middleware, and input sanitization.
+# Details:
+- Zod schemas for every route
+- Rate limiter (per IP) middleware
+- Reject oversized bodies
+- Tests for validation failures and 429
+
+# Test Strategy:
+
+
+# Subtasks:
+## 1. Add Zod validation to routes [pending]
+### Dependencies: None
+### Description: Validate request params and bodies
+### Details:
+
+
+## 2. Implement rate limiter [pending]
+### Dependencies: None
+### Description: Per-IP limiter for sensitive routes
+### Details:
+
+
+## 3. Request size limits [pending]
+### Dependencies: None
+### Description: Reject oversized bodies; tune limits
+### Details:
+
+
+## 4. Security tests [pending]
+### Dependencies: None
+### Description: Validation failure, 413, and 429 test coverage
+### Details:
+
+

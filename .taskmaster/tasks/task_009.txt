@@ -1,0 +1,28 @@
+# Task ID: 9
+# Title: Static client bootstrap
+# Status: pending
+# Dependencies: None
+# Priority: medium
+# Description: Scaffold Phaser MVP client assets and wiring to server routes.
+# Details:
+- index.html + basic CSS
+- Phaser scene loading arena, two fighters
+- Fetch config and use proxy for assets
+- Simple UI buttons for stance/timing (placeholder)
+
+# Test Strategy:
+
+
+# Subtasks:
+## 1. Phaser scene skeleton [pending]
+### Dependencies: None
+### Description: Arena, two fighters placeholder, fetch config on boot
+### Details:
+
+
+## 2. UI placeholders for stance/timing [pending]
+### Dependencies: None
+### Description: Buttons and basic event wiring (no final visuals)
+### Details:
+
+

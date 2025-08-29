@@ -1,0 +1,276 @@
+# TinyBattleArenaPro Development Rules
+
+## **Core Architecture & Technology Stack**
+
+- **Runtime**: Bun (fast JavaScript runtime)
+- **Web Framework**: Hono (lightweight, fast web framework)
+- **Game Engine**: Phaser 3 (HTML5 game framework)
+- **Assets**: Bitcoin Ordinals via Open Ordinal API
+- **Validation**: Zod (TypeScript-first schema validation)
+- **Testing**: Bun test runner
+
+## **Project Structure & Organization**
+
+### **File Organization**
+- `src/` - Server-side TypeScript code
+- `public/` - Static assets served by Hono
+- `src/shared/` - Pure game logic shared between client/server
+- `tests/` - Test files
+- `docs/` - Documentation and references
+
+### **Naming Conventions**
+- Use kebab-case for files and directories
+- Use camelCase for variables and functions
+- Use PascalCase for classes and interfaces
+- Use UPPER_SNAKE_CASE for constants
+
+## **API Development Rules**
+
+### **Hono Route Structure**
+```typescript
+// ✅ DO: Follow this pattern for all routes
+app.get('/health', (c) => {
+  return c.json({
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+    requestId: c.get('requestId')
+  });
+});
+
+// ❌ DON'T: Skip request ID or structured responses
+app.get('/health', (c) => {
+  return c.text('ok');
+});
+```
+
+### **Middleware Requirements**
+- **ALWAYS** include request ID middleware for tracking
+- **ALWAYS** use CORS middleware for cross-origin requests
+- **ALWAYS** implement structured error handling
+- **ALWAYS** validate inputs with Zod schemas
+- **ALWAYS** include request timing and logging
+
+### **Response Format Standards**
+```typescript
+// ✅ Standard success response
+{
+  data: T,
+  requestId: string,
+  timestamp: string
+}
+
+// ✅ Standard error response
+{
+  error: string,
+  requestId: string,
+  timestamp: string,
+  details?: any
+}
+```
+
+## **Game Logic Rules**
+
+### **Pure Functions Only**
+- **ALWAYS** keep battle engine logic pure and deterministic
+- **NEVER** use Math.random() for battle calculations
+- **ALWAYS** implement battle logic in shared modules
+- **ALWAYS** use the stance matrix from ARCHITECTURE.mdc
+
+### **Battle Engine Implementation**
+```typescript
+// ✅ DO: Follow ARCHITECTURE.mdc stance matrix
+const stanceMultipliers = {
+  aggressive: { aggressive: 1.0, feint: 1.2, defense: 0.8 },
+  feint: { aggressive: 0.8, feint: 1.0, defense: 1.2 },
+  defense: { aggressive: 1.2, feint: 0.8, defense: 1.0 }
+};
+
+// ✅ DO: Use timing grades as defined
+const timingMultipliers = {
+  perfect: 1.5,
+  good: 1.2,
+  ok: 1.0,
+  miss: 0.5
+};
+```
+
+### **Damage Calculation Rules**
+- **ALWAYS** ensure minimum damage of 1
+- **ALWAYS** clamp values to prevent negative damage
+- **ALWAYS** use Math.floor() for final damage values
+- **ALWAYS** validate stance and timing inputs
+
+## **Ordinals Integration Rules**
+
+### **Asset Fetching**
+- **ALWAYS** use the Open Ordinal API for asset retrieval
+- **ALWAYS** implement proper error handling for network failures
+- **ALWAYS** include cache-control headers for performance
+- **ALWAYS** preserve content-type from upstream API
+- **ALWAYS** validate Ordinal IDs before fetching
+
+### **Proxy Endpoint Structure**
+```typescript
+// ✅ DO: Implement proper proxy with validation
+app.get('/ordinals/:id', zValidator('param', z.object({
+  id: z.string().regex(/^[a-fA-F0-9]+$/)
+})), async (c) => {
+  const { id } = c.req.valid('param');
+  // Fetch from Open Ordinal API
+  // Preserve headers and handle errors
+});
+```
+
+## **Testing Requirements**
+
+### **Test-Driven Development**
+- **ALWAYS** write tests before implementing features
+- **ALWAYS** use Bun test runner for all tests
+- **ALWAYS** test both success and failure paths
+- **ALWAYS** mock external dependencies (Open Ordinal API)
+
+### **Test Coverage Requirements**
+- **Unit tests**: Battle engine logic, validation schemas
+- **Integration tests**: API endpoints, proxy functionality
+- **E2E tests**: Complete battle flow from stance selection to resolution
+
+### **Test Structure**
+```typescript
+// ✅ DO: Follow this test pattern
+describe('Battle Engine', () => {
+  it('should calculate correct damage for aggressive vs feint', () => {
+    // Arrange
+    const attacker = new Unit('Viking1', 100, 20, 10);
+    const defender = new Unit('Viking2', 100, 15, 15);
+    
+    // Act
+    attacker.applyStance('aggressive');
+    defender.applyStance('feint');
+    attacker.performTimedInput(0); // perfect timing
+    
+    // Assert
+    const damage = attacker.calculateDamageAgainst(defender);
+    expect(damage).toBeGreaterThan(0);
+  });
+});
+```
+
+## **Security & Validation Rules**
+
+### **Input Validation**
+- **ALWAYS** validate all inputs with Zod schemas
+- **ALWAYS** sanitize user inputs
+- **ALWAYS** implement rate limiting for sensitive endpoints
+- **ALWAYS** set appropriate request size limits
+
+### **Error Handling**
+- **ALWAYS** catch and handle all potential errors
+- **ALWAYS** log errors with request context
+- **NEVER** expose internal error details to clients
+- **ALWAYS** return structured error responses
+
+## **Performance Requirements**
+
+### **Latency Targets**
+- **API endpoints**: < 200ms p50 response time
+- **Battle resolution**: < 100ms computation time
+- **Asset proxy**: < 500ms including upstream fetch
+
+### **Caching Strategy**
+- **ALWAYS** implement appropriate cache headers
+- **ALWAYS** cache frequently accessed Ordinal assets
+- **ALWAYS** use ETags for conditional requests
+
+## **Phaser Client Rules**
+
+### **Scene Structure**
+- **ALWAYS** follow Phaser 3 best practices
+- **ALWAYS** use proper asset preloading
+- **ALWAYS** implement proper scene management
+- **ALWAYS** handle asset loading failures gracefully
+
+### **UI Implementation**
+- **ALWAYS** use responsive design principles
+- **ALWAYS** implement proper input handling
+- **ALWAYS** provide visual feedback for user actions
+- **ALWAYS** handle network errors gracefully
+
+## **Development Workflow**
+
+### **Task Management**
+- **ALWAYS** use Taskmaster for task tracking
+- **ALWAYS** complete subtasks before marking parent tasks done
+- **ALWAYS** update task status as work progresses
+- **ALWAYS** follow TDD principles for all new features
+
+### **Code Quality**
+- **ALWAYS** use TypeScript for type safety
+- **ALWAYS** follow consistent code formatting
+- **ALWAYS** add JSDoc comments for public APIs
+- **ALWAYS** implement proper error boundaries
+
+### **Documentation**
+- **ALWAYS** update README.md with new features
+- **ALWAYS** document API endpoints
+- **ALWAYS** include setup and deployment instructions
+- **ALWAYS** maintain architecture documentation
+
+## **Context7 Library Usage**
+
+### **Required Libraries**
+- **Open Ordinal API**: For Bitcoin Ordinal asset retrieval
+- **Bun Runtime**: For fast JavaScript execution
+- **Hono Web Framework**: For lightweight HTTP server
+- **Phaser**: For HTML5 game development
+
+### **Library Integration**
+- **ALWAYS** use the latest stable versions
+- **ALWAYS** follow library-specific best practices
+- **ALWAYS** implement proper error handling for library calls
+- **ALWAYS** test library integrations thoroughly
+
+## **Deployment & Environment**
+
+### **Environment Configuration**
+- **ALWAYS** use environment variables for configuration
+- **ALWAYS** provide .env.example with all required variables
+- **ALWAYS** validate environment configuration on startup
+- **ALWAYS** use different configs for dev/staging/production
+
+### **Build Process**
+- **ALWAYS** use Bun for building and bundling
+- **ALWAYS** implement proper asset optimization
+- **ALWAYS** include source maps for debugging
+- **ALWAYS** test builds before deployment
+
+## **Monitoring & Observability**
+
+### **Logging Standards**
+- **ALWAYS** use structured JSON logging
+- **ALWAYS** include request ID in all log entries
+- **ALWAYS** log at appropriate levels (debug, info, warn, error)
+- **ALWAYS** include relevant context in log messages
+
+### **Health Checks**
+- **ALWAYS** implement /health endpoint
+- **ALWAYS** include uptime and version information
+- **ALWAYS** check critical dependencies
+- **ALWAYS** provide readiness and liveness probes
+
+## **Future Extensibility**
+
+### **Wallet Integration**
+- **ALWAYS** design for future Xverse wallet integration
+- **ALWAYS** keep wallet logic separate from core game logic
+- **ALWAYS** implement proper authentication flows
+- **ALWAYS** handle wallet connection failures gracefully
+
+### **Multiplayer Support**
+- **ALWAYS** design for future WebSocket integration
+- **ALWAYS** keep game state management modular
+- **ALWAYS** implement proper session management
+- **ALWAYS** handle network disconnections gracefully
+description:
+globs:
+alwaysApply: true
+---

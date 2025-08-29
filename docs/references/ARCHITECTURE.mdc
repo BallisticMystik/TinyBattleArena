@@ -1,0 +1,467 @@
+---
+alwaysApply: true
+---
+
+<coderPrompt>
+
+  <!-- ============================================================
+       0.  HIGH-LEVEL OVERVIEW ─ MVP / PROBLEM STATEMENT
+       ============================================================ -->
+  <overview>
+    We are building a browser‑based, pixel‑art **Tiny Vikings** battle game that:
+    1. Displays a single **arena** backdrop with **two fighters** (Viking NFTs).
+    2. Pulls character sprites from **Bitcoin Ordinal** inscriptions using manual ID input at first, with future support for wallet connect via Xverse.
+       • Ordinal assets are stored on Bitcoin; recursive inscriptions allow developers to retrieve data from existing inscriptions and assemble new assets:contentReference[oaicite:0]{index=0}.
+    3. Lets each player choose one of three **stances** — Aggressive, Feint, or Defense — then perform a **timed input** to influence attack or block effectiveness.  A timed hit system enhances an attack when the player presses a button at just the right moment:contentReference[oaicite:1]{index=1}.
+    4. Runs on **Phaser 3** (HTML5 engine) to handle scenes, sprite rendering, input, and simple game loop. Phaser is a full-featured 2D game framework with built‑in asset loading, animation, input handling, physics, and a plugin system:contentReference[oaicite:2]{index=2}.  Compared to PixiJS, Phaser provides more game-specific functionality out of the box and makes it easier to build a structured game:contentReference[oaicite:3]{index=3}.
+    5. Implements a **turn‑based combat loop**: players choose stances, perform timed inputs, damage is calculated, and the loop continues until one Viking’s health reaches zero.  Logging and state diagrams help visualize and debug the flow.
+    
+    Deliverables =  
+    • A JavaScript (Phaser) codebase that structures the game into classes (`Unit`, `BattleManager`, `GameScene`) and handles loading sprites from Ordinal IDs.  
+    • A minimal HTML/JS setup for running Phaser and rendering text (no build tooling required, but Vite/Webpack setup is optional for scalability).  
+    • Mermaid diagrams (included here) and detailed pseudocode for the coder agent to implement the solution.
+  </overview>
+
+
+  <!-- ============================================================
+       1.  PACKAGES / TOOLCHAIN
+       ============================================================ -->
+  <packages>
+    <javascript>
+      # Required packages for the MVP:
+      npm install phaser@3              # Phaser 3 game framework:contentReference[oaicite:4]{index=4}:contentReference[oaicite:5]{index=5}
+      npm install axios                # HTTP client (for fetching Ordinal images)
+      # Optional (for future integration):
+      npm install sats-connect         # Xverse wallet API (to be integrated later):contentReference[oaicite:6]{index=6}
+      # For development convenience:
+      npm install --save-dev vite      # Simple dev server and bundler
+    </javascript>
+    <other>
+      You may use a simple live-server or Vite dev server to serve the HTML/JS during development. No backend is required.
+    </other>
+  </packages>
+
+
+  <!-- ============================================================
+       2.  ENTITY‑RELATIONSHIP MINI‑MODEL (DATA / LOGICAL HIERARCHY)
+       ============================================================ -->
+  <ERM>
+        erDiagram
+      BATTLE ||--o{ TURN        : consists_of
+      BATTLE ||--|{ UNIT        : participants
+      TURN   ||--o{ ACTION      : resolves
+      UNIT   ||--o{ SPRITE      : has_multiple
+
+      BATTLE {
+        uuid id
+        int  maxRounds
+        int  currentRound
+        uuid winner_unit_id
+      }
+      UNIT {
+        uuid id
+        text name
+        int  maxHealth
+        int  health
+        int  attackPower
+        int  defense
+        text ordinalId         -- input manually for now
+      }
+      SPRITE {
+        uuid id
+        uuid unit_id FK
+        text pose              -- idle|attack|defend
+        text imageUrl
+      }
+      TURN {
+        uuid id
+        uuid battle_id FK
+        int  roundNumber
+      }
+      ACTION {
+        uuid id
+        uuid turn_id FK
+        uuid unit_id FK
+        enum stance            -- Aggressive|Feint|Defense
+        enum timingGrade       -- miss|ok|good|perfect
+        int  damageDealt
+        int  damageBlocked
+      }
+    
+  </ERM>
+
+
+  <!-- ============================================================
+       3.  INTERFACE‑FIRST DEFINITIONS
+       ============================================================ -->
+  <interfaces>
+
+    <!-- Module for game logic and data structures -->
+    <module name="Unit" language="javascript" path="src/Unit.js">
+      Constructor parameters:
+      • name (string) – Viking name.
+      • health (int) – starting and maximum HP.
+      • attack (int), defense (int) – base stats.
+      • sprites (object) – keyed by pose: { idle: Image, attack: Image, defend: Image }.
+      • ordinalId (string) – ordinal inscription ID used to fetch sprites.
+      
+      Methods:
+      * applyStance(stance: string) -> void  
+        Stores chosen stance; resets timing grade.
+      * performTimedInput(timingMs: number) -> void  
+        Sets timingGrade based on difference between player’s input timestamp and reference point.
+      * calculateDamageAgainst(target: Unit) -> int  
+        Uses this.attack and target.defense plus stance & timingGrade to compute damage. Minimum damage is 1.
+      * takeDamage(dmg: int) -> void  
+        Reduces health (not below 0).
+      * isAlive() -> boolean  
+        Returns true if health > 0.
+    </module>
+
+    <module name="BattleManager" language="javascript" path="src/BattleManager.js">
+      Methods:
+      * startBattle(unitA: Unit, unitB: Unit) -> Unit  
+        Orchestrates the battle loop: resets rounds, alternates turns until one unit dies, returns winner.
+      * nextTurn() -> void  
+        Handles stance selection, calls timing mechanics, applies damage, updates round number, logs results.
+      * resolveActions(unit1Action: Action, unit2Action: Action) -> void  
+        Determines which unit attacks first (could be random or based on stance hierarchy), calculates damage for each action, updates health, logs results.
+      * getBattleState() -> object  
+        Returns current HP, round number, and other status for rendering.
+    </module>
+
+    <module name="SpriteLoader" language="javascript" path="src/SpriteLoader.js">
+      Functions:
+      * loadSpritesFromOrdinal(ordinalId: string) -> Promise&lt;object&gt;  
+        Fetches image data for the given Ordinal ID using axios. Example:
+        <code>
+        const url = `https://openordinal.dev/api/asset/${ordinalId}`;
+        const res = await axios.get(url);
+        return {
+          idle: res.data.sprites.idle,  // adjust keys based on API response
+          attack: res.data.sprites.attack,
+          defend: res.data.sprites.defend,
+        };
+        </code>
+        Note: Open Ordinal allows reading data from existing inscriptions recursively:contentReference[oaicite:7]{index=7}; this function should fetch and parse whichever three sprites are provided.
+    </module>
+
+    <module name="GameScene" language="javascript" path="src/GameScene.js">
+      A Phaser.Scene subclass responsible for:
+      * Preloading assets (arena background, fallback placeholder sprites, UI icons).
+      * Creating the arena and characters on screen.
+      * Handling user input for stance selection and timed input (e.g., via Phaser’s keyboard input system).
+      * Displaying health bars, stance buttons, countdown/timing indicator, and battle log.
+      * Calling BattleManager for each turn and updating UI accordingly.
+      Example usage of Phaser’s text and button creation:
+      <code>
+      this.startButton = this.add.text(400, 300, "Start Battle", { fontSize: "20px", fill: "#fff" })
+        .setInteractive()
+        .on('pointerdown', () => this.startBattle());
+      </code>
+    </module>
+
+  </interfaces>
+
+
+  <!-- ============================================================
+       4.  PSEUDOCODE‑DRIVEN INSTRUCTIONS
+       ============================================================ -->
+  <pseudocode>
+
+    ### 4.1  Unit Class ############################################
+    // src/Unit.js
+    export default class Unit {
+      constructor(name, health, attack, defense, sprites, ordinalId) {
+        this.name = name;
+        this.maxHealth = health;
+        this.health = health;
+        this.attack = attack;
+        this.defense = defense;
+        this.sprites = sprites;
+        this.ordinalId = ordinalId;
+        this.currentStance = null;
+        this.timingGrade = null; // 'miss' | 'ok' | 'good' | 'perfect'
+      }
+      applyStance(stance) {
+        this.currentStance = stance; // stance is 'aggressive'|'feint'|'defense'
+        this.timingGrade = null;
+        console.log(`${this.name} selected stance: ${stance}`);
+      }
+      performTimedInput(timeDiffMs) {
+        // Evaluate timing difference; thresholds can be configured
+        if (Math.abs(timeDiffMs) < 50) this.timingGrade = 'perfect';
+        else if (Math.abs(timeDiffMs) < 150) this.timingGrade = 'good';
+        else if (Math.abs(timeDiffMs) < 300) this.timingGrade = 'ok';
+        else this.timingGrade = 'miss';
+        console.log(`${this.name} timing grade: ${this.timingGrade} (Δ${timeDiffMs}ms)`);
+      }
+      calculateDamageAgainst(target) {
+        // Base damage adjusted by stance interactions
+        let damage = this.attack - target.defense;
+        if (damage < 1) damage = 1;
+        // Apply stance interplay: e.g., Aggressive beats Feint, Feint beats Defense, Defense beats Aggressive
+        if (this.currentStance === 'aggressive' && target.currentStance === 'feint') {
+          damage *= 1.2;
+        } else if (this.currentStance === 'feint' && target.currentStance === 'defense') {
+          damage *= 1.2;
+        } else if (this.currentStance === 'defense' && target.currentStance === 'aggressive') {
+          damage *= 1.2;
+        }
+        // Apply timing multiplier
+        switch (this.timingGrade) {
+          case 'perfect': damage *= 1.5; break;
+          case 'good': damage *= 1.2; break;
+          case 'ok': damage *= 1.0; break;
+          case 'miss': damage *= 0.5; break;
+        }
+        return Math.floor(damage);
+      }
+      takeDamage(dmg) {
+        this.health = Math.max(this.health - dmg, 0);
+        console.log(`${this.name} took ${dmg} damage, HP left: ${this.health}`);
+      }
+      isAlive() {
+        return this.health > 0;
+      }
+    }
+
+    ### 4.2  BattleManager #########################################
+    // src/BattleManager.js
+    import Unit from './Unit.js';
+    export default class BattleManager {
+      constructor(unitA, unitB) {
+        this.unitA = unitA;
+        this.unitB = unitB;
+        this.round = 0;
+        this.log = [];
+      }
+      startBattle() {
+        while (this.unitA.isAlive() && this.unitB.isAlive()) {
+          this.round++;
+          console.log(`-- Round ${this.round} --`);
+          // 1. Each player chooses stance (handled in UI, not here) and calls applyStance()
+          // 2. Each player performs timed input; UI measures time difference and calls performTimedInput()
+          // 3. Resolve actions:
+          this.resolveActions();
+        }
+        const winner = this.unitA.isAlive() ? this.unitA : this.unitB;
+        console.log(`Battle over. Winner: ${winner.name}`);
+        return winner;
+      }
+      resolveActions() {
+        // Simple simultaneous resolution: both attack each other
+        const dmgAtoB = this.unitA.calculateDamageAgainst(this.unitB);
+        const dmgBtoA = this.unitB.calculateDamageAgainst(this.unitA);
+        this.unitB.takeDamage(dmgAtoB);
+        if (this.unitB.isAlive()) {
+          this.unitA.takeDamage(dmgBtoA);
+        }
+        // Record log entry
+        this.log.push({
+          round: this.round,
+          unitA_dmg: dmgBtoA,
+          unitB_dmg: dmgAtoB,
+          unitA_hp: this.unitA.health,
+          unitB_hp: this.unitB.health,
+        });
+      }
+    }
+
+    ### 4.3  GameScene #############################################
+    // src/GameScene.js
+    import Phaser from 'phaser';
+    import Unit from './Unit.js';
+    import BattleManager from './BattleManager.js';
+    import { loadSpritesFromOrdinal } from './SpriteLoader.js';
+
+    export default class GameScene extends Phaser.Scene {
+      constructor() {
+        super({ key: 'GameScene' });
+        this.battleManager = null;
+        this.player = null;
+        this.enemy = null;
+        this.timingStartTime = 0;
+      }
+      preload() {
+        // Load arena background and default placeholder images
+        this.load.image('arena', 'assets/arena.png');
+        this.load.image('placeholder', 'assets/placeholder.png');
+      }
+      async create() {
+        // Display arena
+        this.add.image(400, 300, 'arena');
+
+        // Prompt user for Ordinal IDs (for MVP, use hard-coded IDs or prompt via prompt())
+        const playerOrdinal = prompt('Enter Player Ordinal ID:', 'viking1');
+        const enemyOrdinal  = prompt('Enter Enemy Ordinal ID:',  'viking2');
+
+        // Fetch sprites for both units (use placeholder until loaded)
+        const playerSprites = await loadSpritesFromOrdinal(playerOrdinal);
+        const enemySprites  = await loadSpritesFromOrdinal(enemyOrdinal);
+
+        // Instantiate units
+        this.player = new Unit('Player', 30, 10, 2, playerSprites, playerOrdinal);
+        this.enemy  = new Unit('Enemy', 25, 8, 1, enemySprites, enemyOrdinal);
+
+        // Instantiate battle manager
+        this.battleManager = new BattleManager(this.player, this.enemy);
+
+        // UI: stance buttons
+        const stances = ['aggressive','feint','defense'];
+        stances.forEach((stance, idx) => {
+          this.add.text(50, 500 + idx*30, stance, { fontSize: '18px', fill: '#fff' })
+            .setInteractive()
+            .on('pointerdown', () => {
+              this.player.applyStance(stance);
+              // For enemy AI: simple random stance
+              const enemyStance = stances[Math.floor(Math.random()*3)];
+              this.enemy.applyStance(enemyStance);
+              this.startTiming();
+            });
+        });
+
+        // Display health labels
+        this.playerHpText = this.add.text(50, 50, `${this.player.name} HP: ${this.player.health}`, { fontSize:'20px', fill:'#fff' });
+        this.enemyHpText  = this.add.text(550, 50, `${this.enemy.name} HP: ${this.enemy.health}`,   { fontSize:'20px', fill:'#fff' });
+      }
+      startTiming() {
+        // Called after stances selected; start a timer and listen for input
+        this.timingStartTime = performance.now();
+        this.add.text(300, 400, 'Press SPACE when the bar is full!', { fontSize:'16px', fill:'#fff' });
+        // Create a simple timing bar (e.g., rectangle) by scaling over time in update()
+        this.timingBar = this.add.rectangle(400, 430, 0, 10, 0x00ff00);
+
+        // Listen for space bar once
+        this.input.keyboard.once('keydown-SPACE', () => {
+          const timeDiff = performance.now() - (this.timingStartTime + 1000); // target at 1s
+          this.player.performTimedInput(timeDiff);
+          // Enemy AI can simulate random timing offset
+          const enemyTimeDiff = (Math.random() - 0.5) * 500;
+          this.enemy.performTimedInput(enemyTimeDiff);
+          // Resolve actions
+          this.battleManager.resolveActions();
+          // Update HP display
+          this.playerHpText.text = `${this.player.name} HP: ${this.player.health}`;
+          this.enemyHpText.text  = `${this.enemy.name} HP: ${this.enemy.health}`;
+          // Check for winner
+          if (!this.player.isAlive() || !this.enemy.isAlive()) {
+            const winner = this.player.isAlive() ? this.player : this.enemy;
+            this.add.text(300, 300, `${winner.name} wins!`, { fontSize:'24px', fill:'#ffff00' });
+          }
+        });
+      }
+      update(time, delta) {
+        // Animate timing bar growth if currently timing
+        if (this.timingBar && this.timingBar.width < 200) {
+          this.timingBar.width += delta * 0.2; // adjust speed
+        }
+      }
+    }
+
+  </pseudocode>
+
+
+  <!-- ============================================================
+       5.  INPUT / OUTPUT CONTRACT DEFINITIONS
+       ============================================================ -->
+  <contracts>
+    <StanceChoice>
+      <field name="unitId"     type="uuid"  desc="Which unit is making a stance choice"/>
+      <field name="stance"     type="enum"  desc="aggressive|feint|defense"/>
+    </StanceChoice>
+
+    <TimingResult>
+      <field name="unitId"     type="uuid"/>
+      <field name="timeDiff"   type="int"   desc="Difference in milliseconds from target time"/>
+      <field name="grade"      type="enum"  desc="miss|ok|good|perfect"/>
+    </TimingResult>
+
+    <ActionResult>
+      <field name="attackerId" type="uuid"/>
+      <field name="defenderId" type="uuid"/>
+      <field name="damage"     type="int"/>
+      <field name="blocked"    type="int"/>
+    </ActionResult>
+
+    <BattleResult>
+      <field name="winnerId"   type="uuid"/>
+      <field name="rounds"     type="int"/>
+      <field name="log"        type="json"  desc="List of turn results for debugging"/>
+    </BattleResult>
+  </contracts>
+
+
+  <!-- ============================================================
+       6.  STATE DIAGRAMS
+       ============================================================ -->
+  <stateDiagrams>
+        stateDiagram-v2
+      [*] --> Idle
+      Idle -->|start battle| StanceSelection
+      StanceSelection --> TimingInput : both choose stance
+      TimingInput --> Resolution : timed input graded
+      Resolution --> CheckVictory
+      CheckVictory -->|winner not decided| StanceSelection
+      CheckVictory -->|winner decided| BattleEnd
+      BattleEnd --> [*]
+
+        stateDiagram-v2
+      Note right of TimingInput: Player timing graded\n(perfect/good/ok/miss)
+      StanceSelection --> EnemyAI : random stance
+      Resolution --> LogState : record round results
+      LogState --> StanceSelection
+
+  </stateDiagrams>
+
+
+  <!-- ============================================================
+       7.  LOGGING STATEMENTS (JAVASCRIPT)
+       ============================================================ -->
+  <logging>
+    console.info(`Fetching sprites for ordinal ${ordinalId}`);
+    console.debug(`Unit ${unit.name} selected stance: ${stance}`);
+    console.debug(`Timing difference: ${timeDiff}ms, grade: ${grade}`);
+    console.info(`Damage dealt: ${damage}, ${target.name} HP now ${target.health}`);
+    console.warn(`Invalid stance selected by unitId ${unitId}`);
+    console.error(`Error fetching ordinal assets: ${err.message}`);
+    console.log(`Battle over in ${rounds} rounds. Winner: ${winner.name}`);
+  </logging>
+
+
+  <!-- ============================================================
+       8.  STEPS FOR CODER AGENT
+       ============================================================ -->
+  <tasks>
+    1. **Initialize Project:** Create a folder structure: `src/` for JS modules, `assets/` for arena and placeholder images, and a root `index.html`. Initialize npm and install packages (`phaser`, `axios`, optionally `vite` for dev).
+    2. **Implement Classes:** In `src/Unit.js`, implement the `Unit` class with properties and methods as defined. In `src/BattleManager.js`, implement the loop and resolution logic. In `src/SpriteLoader.js`, implement the `loadSpritesFromOrdinal()` function that fetches JSON (or image blobs) from Open Ordinal API and maps them to the three pose keys.
+    3. **Create GameScene:** In `src/GameScene.js`, extend `Phaser.Scene` and implement `preload()`, `create()`, and `update()` based on the pseudocode. Handle stance selection via clickable text/buttons and implement the timing mechanic using a simple progress bar.
+    4. **Setup Phaser:** Write `index.html` that includes Phaser via CDN or import. Instantiate a `Phaser.Game` with appropriate width/height and register `GameScene`.
+    5. **Test Manual Ordinal Loading:** Hard‑code or prompt for two Ordinal IDs; verify that `SpriteLoader` fetches sprites and that they display correctly. Use placeholder sprites if fetching fails (log errors accordingly).
+    6. **Implement Combat Mechanics:** Use `BattleManager` to resolve each turn. Ensure timing input adjusts damage calculations. Log results to the console and update on‑screen text.
+    7. **Add Debug Logging:** Insert logging statements from the `<logging>` section throughout the code to trace the flow of stance selection, timing differences, damage calculations, and battle end conditions.
+    8. **Polish UI:** Ensure that text and buttons fit within the canvas; adjust positions for readability. Add basic styling (e.g., font sizes, colors) consistent with the pixel art theme.
+    9. **Extendability:** Comment where future integrations (e.g., Xverse wallet via `sats-connect`:contentReference[oaicite:8]{index=8}, additional fighters, network play) can be added. For example, a function to prompt `wallet_connect` to retrieve a user’s Ordinal address can be stubbed.
+    10. **Documentation:** Write a README.md summarizing how to run the game locally (e.g., `npm install`, `npm run dev` if using Vite) and where to find the main entry point. Include instructions on entering Ordinal IDs manually.
+    11. **Optional Testing:** Create simple unit tests (with Jest or similar) to verify `Unit.calculateDamageAgainst()` logic for different stances and timing grades.
+  </tasks>
+
+</coderPrompt>
+
+<!-- ============================================================
+     9.  CONTEXT7 LIBRARY REFERENCES
+     ============================================================ -->
+<context7>
+  <library name="Open Ordinal API" id="/open-ordinal/open-ordinal-api" />
+  <library name="Bun Runtime" id="/oven-sh/bun" />
+  <library name="Hono Web Framework" id="/honojs/hono" />
+  <library name="Phaser" id="/phaserjs/phaser" />
+</context7>
+
+<!-- ============================================================
+     10.  UI REFERENCES (IMAGES)
+     ============================================================ -->
+<uiReferences>
+  <!-- Save the screenshot below to this path to keep it in-repo -->
+  <image label="Arena UI - Ready State" path="docs/references/ui-arena-ready.png" />
+</uiReferences>
